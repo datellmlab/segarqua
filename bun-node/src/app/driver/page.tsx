@@ -24,7 +24,7 @@ export default function Driver() {
     try {
       const r = await fetch("/api/deliveries"); const d = await r.json();
       if (d.deliveries?.length) {
-        const mapped: LocalDelivery[] = d.deliveries.map((x: Record<string, unknown>) => ({ ...x, pin: "5179", photoRef: null }) as LocalDelivery);
+        const mapped: LocalDelivery[] = d.deliveries.map((x: Record<string, unknown>) => ({ ...x, pin: "", photoRef: null }) as LocalDelivery);
         setList(mapped); await localDb.deliveries.bulkPut(mapped).catch(() => {});
         return;
       }
@@ -56,12 +56,14 @@ export default function Driver() {
   async function verify(id: string) {
     const d = list.find((x) => x.id === id); if (!d) return;
     if (!photoTaken[id]) { setMsg("Foto bukti dulu: foto galon di depan rumah pembeli."); return; }
-    if (pinInput[id] !== d.pin) { setMsg("PIN salah. Minta PIN 4 digit ke pembeli."); return; }
+    // PIN dicek di server (/api/deliveries/[id]/verify) — jangan bandingkan di client,
+    // karena PIN tidak lagi dikirim ke client.
+    const res = await fetch(`/api/deliveries/${id}/verify`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: pinInput[id], photoRef: "foto-bukti-" + id.slice(0, 8) }) }).catch(() => null);
+    if (!res || !res.ok) { setMsg("PIN salah. Minta PIN 4 digit ke pembeli."); return; }
     const updated = { ...d, verified: true, delivered: "diantar" as const, photoRef: "foto-bukti-" + id.slice(0, 8) };
     setList((l) => l.map((x) => (x.id === id ? updated : x)));
     await localDb.deliveries.put(updated).catch(() => {});
     await enqueue({ type: "delivery.verify", payload: { deliveryId: id, pin: pinInput[id], photoRef: updated.photoRef } }).catch(() => {});
-    try { await fetch(`/api/deliveries/${id}/verify`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: pinInput[id], photoRef: updated.photoRef }) }); } catch { /* offline: outbox yang bicara */ }
     setMsg(`✓ ${d.customerName} terverifikasi diantar. Komisi +${formatRupiah(commissionFor(d.gallons))} masuk.`);
   }
 

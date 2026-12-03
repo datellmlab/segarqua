@@ -3,7 +3,9 @@ import { getStore, type StoredDelivery } from "@/lib/db/store";
 import { newClientUuid } from "@/lib/sync";
 
 export async function GET() {
-  return NextResponse.json({ deliveries: getStore().deliveries });
+  // Jangan pernah bocorkan PIN pembeli: strip pin dari semua delivery di list publik.
+  const deliveries = getStore().deliveries.map(({ pin, ...pub }) => pub);
+  return NextResponse.json({ deliveries });
 }
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
