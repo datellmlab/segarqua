@@ -1,0 +1,9 @@
+@import "tailwindcss";
+:root { --deep: #0b4f6c; --aqua: #16a3b8; }
+body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: #f6f9fa; color: #0f2a33; }
+.btn-primary { background: var(--deep); color: #fff; border-radius: 9999px; padding: .8rem 1.4rem; font-weight: 700; }
+.btn-primary:disabled { opacity: .45; }
+.card { background: #fff; border: 1px solid #dbe7ea; border-radius: 1rem; }
+.input { width: 100%; border: 1.5px solid #cbdde2; border-radius: .75rem; padding: .8rem .9rem; font-size: 1rem; background: #fff; }
+.input:focus { outline: 2px solid var(--aqua); border-color: var(--aqua); }
+.badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: .2rem .55rem; border-radius: 9999px; }

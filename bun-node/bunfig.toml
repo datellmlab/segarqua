@@ -1,0 +1,6 @@
+[install]
+# Bun dipakai sebagai package manager + dev runtime.
+# CATATAN PENTING: Vercel menjalankan aplikasi dengan Node.js, BUKAN runtime Bun.
+# Kode di repo ini sengaja ditulis Node-compatible (tidak ada Bun.* API di
+# server code), jadi `bun install` + `next build` tetap jalan di Vercel.
+# Kalau mau runtime Bun sungguhan, hosting-nya Railway / Fly.io (lihat DEPLOY-VERCEL.md).
